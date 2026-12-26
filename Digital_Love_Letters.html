@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Digital Love Letters</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmRed: '#B8293D',
+            deepRed: '#8E1B2B',
+            softRed: '#D95367',
+            cream: '#FDF8F5',
+            ivory: '#FFFBF8',
+            champagne: '#D4AF7A',
+            champagneLight: '#F3E8D6',
+            ink: '#3B2326',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #FDF8F5;
+      color: #3B2326;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Subtle warm radial glow background */
+    .warm-bg {
+      background-color: #FDF8F5;
+      background-image:
+        radial-gradient(at 15% 10%, rgba(184, 41, 61, 0.08) 0px, transparent 50%),
+        radial-gradient(at 85% 20%, rgba(212, 175, 122, 0.14) 0px, transparent 50%),
+        radial-gradient(at 50% 90%, rgba(142, 27, 43, 0.07) 0px, transparent 55%);
+    }
+
+    /* Pulsing heart on lock screen */
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.08); }
+      30% { transform: scale(1.02); }
+      45% { transform: scale(1.1); }
+      60% { transform: scale(1); }
+    }
+    .pulse-heart {
+      animation: heartPulse 2.2s ease-in-out infinite;
+    }
+
+    /* Error shake for wrong password / PIN */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake {
+      animation: shakeX 0.4s ease-in-out;
+    }
+
+    /* Unlock fade transition */
+    .fade-out-lock {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    /* Floating red heart burst particles */
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      user-select: none;
+      will-change: transform, opacity;
+      animation: floatUpBurst var(--dur, 1.2s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes floatUpBurst {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) translate(0px, 0px) scale(0.6) rotate(0deg);
+      }
+      70% {
+        opacity: 0.92;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translate(var(--tx, 0px), var(--ty, -120px)) scale(var(--sc, 1.25)) rotate(var(--rot, 20deg));
+      }
+    }
+
+    /* Vinyl record spin */
+    @keyframes vinylSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spinning {
+      animation: vinylSpin 7s linear infinite;
+    }
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
+
+    /* Flip Card for Sweet Things About You */
+    .flip-card {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 148px;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      inset: 0;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.15rem;
+      text-align: center;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Polaroid slight natural tilt */
+    .polaroid-card:nth-child(odd) {
+      transform: rotate(-1.2deg);
+    }
+    .polaroid-card:nth-child(even) {
+      transform: rotate(1.2deg);
+    }
+    .polaroid-card:hover {
+      transform: rotate(0deg) translateY(-3px);
+    }
+
+    /* Toast animation */
+    #toast-container {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="warm-bg text-ink antialiased">
+
+  <!-- ==================== GLOBAL TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[10000] pointer-events-none opacity-0 translate-y-3">
+    <div id="toast-message" class="px-5 py-2.5 rounded-full bg-deepRed text-ivory text-xs sm:text-sm font-semibold shadow-xl border border-champagne/40 whitespace-nowrap">
+      Notification
+    </div>
+  </div>
+
+  <!-- ==================== 1. PASSWORD LOCK SCREEN ==================== -->
+  <section id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 warm-bg">
+    <div class="w-full max-w-sm bg-ivory/95 backdrop-blur-md rounded-3xl p-7 sm:p-8 shadow-2xl border border-champagne/40 text-center">
+      <!-- Pulsing Large Red Heart with 'love' -->
+      <div class="relative mx-auto w-36 h-32 flex items-center justify-center mb-4 pulse-heart select-none">
+        <svg viewBox="0 0 120 108" class="w-full h-full drop-shadow-lg" aria-hidden="true">
+          <defs>
+            <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#D94157" />
+              <stop offset="55%" stop-color="#B8293D" />
+              <stop offset="100%" stop-color="#8E1B2B" />
+            </linearGradient>
+          </defs>
+          <path d="M60 100 C60 100 8 68 8 34 C8 16 22 4 38 4 C48 4 56 10 60 19 C64 10 72 4 82 4 C98 4 112 16 112 34 C112 68 60 100 60 100 Z" fill="url(#heartGrad)" stroke="#D4AF7A" stroke-width="2" />
+        </svg>
+        <span class="absolute text-ivory font-serif italic text-3xl font-bold tracking-wide" style="top: 30%;">love</span>
+      </div>
+
+      <h1 class="font-serif text-3xl font-bold text-deepRed mb-1">This card just for you</h1>
+      <p id="lock-subtitle" class="text-xs text-ink/65 mb-6">Enter the secret password to open your gift</p>
+
+      <form id="unlock-form" class="space-y-3.5" autocomplete="off">
+        <div class="relative">
+          <input
+            id="gift-password-input"
+            type="password"
+            placeholder="Password..."
+            class="w-full px-4 py-3.5 rounded-2xl bg-cream border border-champagne/60 text-center text-ink font-medium placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-warmRed/40 focus:border-warmRed transition"
+            required
+          />
+        </div>
+        <p id="lock-error" class="text-xs font-semibold text-warmRed hidden">Wrong password, try again ❤️</p>
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-warmRed to-deepRed text-ivory font-semibold text-sm shadow-lg shadow-warmRed/25 hover:brightness-105 active:scale-[0.98] transition"
+        >
+          Open My Letter ❤️
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== 2. VIEW-ONLY GIFT EXPERIENCE ==================== -->
+  <main id="gift-app" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-ivory/85 backdrop-blur-md border-b border-champagne/30">
+      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-warmRed text-lg">❤</span>
+          <span class="font-serif text-lg sm:text-xl font-bold text-deepRed truncate">Digital Love Letters</span>
+        </div>
+        <button
+          id="replay-btn"
+          type="button"
+          class="px-3.5 py-1.5 rounded-full bg-cream border border-champagne/60 text-deepRed text-xs font-semibold hover:bg-champagneLight/60 active:scale-95 transition whitespace-nowrap"
+        >
+          Replay Lock
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Gift Content -->
+    <div class="flex-1 w-full max-w-3xl mx-auto px-4 py-8 space-y-12">
+
+      <!-- Hero Greeting -->
+      <section class="text-center space-y-2 pt-2">
+        <p class="text-xs uppercase tracking-[0.22em] text-champagne font-bold">Made especially for</p>
+        <h2 id="view-recipient" class="font-serif text-4xl sm:text-5xl font-bold text-deepRed">My Favorite Person</h2>
+        <div class="mx-auto w-16 h-0.5 bg-gradient-to-r from-transparent via-champagne to-transparent mt-3"></div>
+      </section>
+
+      <!-- SECTION A: SPECIAL MESSAGE (Letter / Highlight Toggle) -->
+      <section class="bg-ivory rounded-3xl p-6 sm:p-8 shadow-xl shadow-deepRed/5 border border-champagne/40">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-deepRed">Special Message</h3>
+            <p class="text-xs text-ink/60">Read it closely, every word means something</p>
+          </div>
+          <!-- Mode Toggle -->
+          <div class="inline-flex p-1 rounded-full bg-cream border border-champagne/50">
+            <button
+              id="btn-mode-letter"
+              type="button"
+              class="px-4 py-1.5 rounded-full text-xs font-semibold transition bg-warmRed text-ivory shadow-sm"
+            >
+              Letter
+            </button>
+            <button
+              id="btn-mode-highlight"
+              type="button"
+              class="px-4 py-1.5 rounded-full text-xs font-semibold transition text-deepRed hover:bg-champagneLight/50"
+            >
+              Highlight
+            </button>
+          </div>
+        </div>
+
+        <!-- Letter View -->
+        <div id="letter-view" class="rounded-2xl bg-cream/80 border border-champagne/30 p-5 sm:p-6">
+          <p id="view-letter-text" class="text-sm sm:text-base leading-relaxed text-ink/90 whitespace-pre-line font-normal"></p>
+        </div>
+
+        <!-- Highlight View -->
+        <div id="highlight-view" class="hidden rounded-2xl bg-gradient-to-br from-deepRed to-warmRed text-ivory p-7 sm:p-9 text-center shadow-inner">
+          <span class="block text-champagne text-4xl font-serif leading-none mb-2">“</span>
+          <p id="view-highlight-text" class="font-serif italic text-2xl sm:text-3xl leading-snug"></p>
+          <span class="block text-champagne text-4xl font-serif leading-none mt-2">”</span>
+        </div>
+      </section>
+
+      <!-- SECTION B: OUR SONG (Interactive Spinning Vinyl Record) -->
+      <section class="bg-ivory rounded-3xl p-6 sm:p-8 shadow-xl shadow-deepRed/5 border border-champagne/40">
+        <div class="text-center mb-5">
+          <h3 class="font-serif text-2xl sm:text-3xl font-bold text-deepRed">Our Song</h3>
+          <p class="text-xs text-ink/60">Tap the vinyl to spin it, or open the track</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center gap-6 bg-cream/80 rounded-2xl p-5 border border-champagne/30">
+          <!-- Vinyl Record -->
+          <button id="vinyl-toggle-btn" type="button" class="relative w-28 h-28 sm:w-32 sm:h-32 shrink-0 focus:outline-none group" aria-label="Toggle vinyl spin">
+            <div id="vinyl-disc" class="w-full h-full rounded-full bg-gradient-to-tr from-[#1c1012] via-[#3a1f24] to-[#1c1012] shadow-lg border-4 border-champagne/60 flex items-center justify-center vinyl-spinning vinyl-paused">
+              <div class="w-20 h-20 rounded-full border border-white/10 flex items-center justify-center">
+                <div class="w-11 h-11 rounded-full bg-gradient-to-br from-warmRed to-deepRed border-2 border-champagne flex items-center justify-center">
+                  <div class="w-3 h-3 rounded-full bg-ivory"></div>
+                </div>
+              </div>
+            </div>
+          </button>
+
+          <!-- Track Info -->
+          <div class="flex-1 text-center sm:text-left space-y-2 min-w-0">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-champagneLight/80 text-deepRed text-[11px] font-bold uppercase tracking-wider">Now Playing</span>
+            <h4 id="view-song-title" class="font-serif text-2xl font-bold text-deepRed truncate">Perfect</h4>
+            <p id="view-song-artist" class="text-sm text-ink/70 font-medium truncate">Ed Sheeran</p>
+            <div class="pt-2 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <button
+                id="vinyl-play-btn"
+                type="button"
+                class="px-4 py-2 rounded-full bg-cream border border-champagne text-deepRed text-xs font-semibold hover:bg-champagneLight/60 transition"
+              >
+                ▶ Spin Vinyl
+              </button>
+              <a
+                id="view-song-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-4 py-2 rounded-full bg-gradient-to-r from-warmRed to-deepRed text-ivory text-xs font-semibold shadow-md shadow-warmRed/20 hover:brightness-105 transition"
+              >
+                Listen to Song ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION C: OUR MEMORIES (Polaroid Cards) -->
+      <section class="space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-3 px-1">
+          <div>
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-deepRed">Our Memories</h3>
+            <p class="text-xs text-ink/60">Polaroids worth keeping forever</p>
+          </div>
+          <!-- Filter Tabs -->
+          <div class="inline-flex p-1 rounded-full bg-ivory border border-champagne/40 text-xs">
+            <button type="button" data-mem-filter="all" class="mem-filter-btn px-3 py-1 rounded-full font-semibold bg-warmRed text-ivory transition">All</button>
+            <button type="button" data-mem-filter="Best Moments" class="mem-filter-btn px-3 py-1 rounded-full font-semibold text-deepRed hover:bg-champagneLight/40 transition">Best Moments</button>
+            <button type="button" data-mem-filter="Chaos Corner" class="mem-filter-btn px-3 py-1 rounded-full font-semibold text-deepRed hover:bg-champagneLight/40 transition">Chaos Corner</button>
+          </div>
+        </div>
+
+        <div id="view-memories-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- SECTION D: SWEET THINGS ABOUT YOU (Interactive Flip Cards) -->
+      <section class="space-y-5">
+        <div class="text-center">
+          <h3 class="font-serif text-2xl sm:text-3xl font-bold text-deepRed">Sweet Things About You</h3>
+          <p class="text-xs text-ink/60">Tap any card to flip and reveal a note</p>
+        </div>
+
+        <div id="view-sweet-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Footer (Strictly NO admin icons or PIN hints) -->
+    <footer class="mt-10 py-8 px-4 border-t border-champagne/30 text-center">
+      <p class="text-xs sm:text-sm text-ink/70 font-medium select-none">
+        Made with <span class="text-warmRed">❤️</span> by
+        <span id="secret-footer-trigger" class="font-serif font-bold text-deepRed text-base cursor-default select-none">Digital Love Letters</span>
+      </p>
+    </footer>
+  </main>
+
+  <!-- ==================== 3. SECRET ADMIN PIN GATE MODAL ==================== -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-[100] bg-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="pin-modal-box" class="w-full max-w-xs bg-ivory rounded-3xl p-6 shadow-2xl border border-champagne/50 text-center space-y-4">
+      <h3 class="font-serif text-2xl font-bold text-deepRed">Creator Access</h3>
+      <form id="pin-form" class="space-y-3" autocomplete="off">
+        <input
+          id="pin-input"
+          type="password"
+          inputmode="numeric"
+          placeholder="Enter PIN"
+          class="w-full px-4 py-3 rounded-2xl bg-cream border border-champagne/60 text-center tracking-widest text-base font-bold focus:outline-none focus:ring-2 focus:ring-warmRed/40"
+          required
+        />
+        <p id="pin-error" class="text-xs font-semibold text-warmRed hidden">Incorrect PIN</p>
+        <div class="flex gap-2">
+          <button type="button" id="pin-cancel-btn" class="flex-1 py-2.5 rounded-xl bg-cream border border-champagne/50 text-ink/70 text-xs font-semibold hover:bg-champagneLight/40 transition">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-warmRed text-ivory text-xs font-semibold shadow-md hover:bg-deepRed transition">Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 4. SECRET ADMIN / BUILDER MODE ==================== -->
+  <section id="admin-panel" class="hidden min-h-screen warm-bg pb-16">
+    <header class="sticky top-0 z-40 bg-deepRed text-ivory shadow-md">
+      <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="font-serif text-xl sm:text-2xl font-bold leading-tight">Digital Love Letters — Builder</h2>
+          <p class="text-[11px] text-champagneLight/90">Create a View-Only gift link for your client</p>
+        </div>
+        <button
+          id="admin-exit-btn"
+          type="button"
+          class="px-3.5 py-1.5 rounded-full bg-ivory/15 hover:bg-ivory/25 text-ivory text-xs font-semibold transition whitespace-nowrap"
+        >
+          Preview Gift
+        </button>
+      </div>
+    </header>
+
+    <div class="max-w-3xl mx-auto px-4 py-6 space-y-6">
+      <!-- Basic Info -->
+      <div class="bg-ivory rounded-3xl p-5 sm:p-6 shadow-md border border-champagne/40 space-y-4">
+        <h3 class="font-serif text-2xl font-bold text-deepRed border-b border-champagne/30 pb-2">1. Gift Details</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label for="admin-recipient" class="block text-xs font-semibold text-ink/80">Recipient Name</label>
+            <input id="admin-recipient" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-champagne/50 text-sm focus:outline-none focus:ring-2 focus:ring-warmRed/30" placeholder="e.g. Sarah" />
+          </div>
+          <div class="space-y-1">
+            <label for="admin-password" class="block text-xs font-semibold text-ink/80">Gift Password</label>
+            <input id="admin-password" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-champagne/50 text-sm focus:outline-none focus:ring-2 focus:ring-warmRed/30" placeholder="e.g. love" />
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label for="admin-letter" class="block text-xs font-semibold text-ink/80">Special Letter Text</label>
+          <textarea id="admin-letter" rows="4" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-champagne/50 text-sm focus:outline-none focus:ring-2 focus:ring-warmRed/30" placeholder="Write the full love letter here..."></textarea>
+        </div>
+
+        <div class="space-y-1">
+          <label for="admin-highlight" class="block text-xs font-semibold text-ink/80">Highlight Quote</label>
+          <input id="admin-highlight" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-champagne/50 text-sm focus:outline-none focus:ring-2 focus:ring-warmRed/30" placeholder="Short memorable quote..." />
+        </div>
+      </div>
+
+      <!-- Song Info -->
+      <div class="bg-ivory rounded-3xl p-5 sm:p-6 shadow-md border border-champagne/40 space-y-4">
+        <h3 class="font-serif text-2xl font-bold text-deepRed border-b border-champagne/30 pb-2">2. Our Song</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1">
+            <label for="admin-song-title" class="block text-xs font-semibold text-ink/80">Song Title</label>
+            <input id="admin-song-title" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-champagne/50 text-sm focus:outline-none focus:ring-2 focus:ring-warmRed/30" placeholder="e.g. Perfect" />
+          </div>
+          <div class="space-y-1">
+            <label for="admin-song-artist" class="block text-xs font-semibold text-ink/80">Artist</label>
+            <input id="admin-song-artist" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-champagne/50 text-sm focus:outline-none focus:ring-2 focus:ring-warmRed/30" placeholder="e.g. Ed Sheeran" />
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label for="admin-song-url" class="block text-xs font-semibold text-ink/80">Song URL (YouTube / Spotify)</label>
+          <input id="admin-song-url" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-champagne/50 text-sm focus:outline-none focus:ring-2 focus:ring-warmRed/30" placeholder="https://open.spotify.com/..." />
+        </div>
+      </div>
+
+      <!-- Memories / Photos Manager -->
+      <div class="bg-ivory rounded-3xl p-5 sm:p-6 shadow-md border border-champagne/40 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-champagne/30 pb-3">
+          <div>
+            <h3 class="font-serif text-2xl font-bold text-deepRed">3. Memories &amp; Photos</h3>
+            <p class="text-[11px] text-ink/60">Upload from phone (auto-compressed) or paste direct image URL</p>
+          </div>
+          <button
+            id="add-memory-btn"
+            type="button"
+            class="px-4 py-2 rounded-full bg-warmRed text-ivory text-xs font-bold shadow-md hover:bg-deepRed active:scale-95 transition whitespace-nowrap"
+          >
+            + Add Photo / Memory
+          </button>
+        </div>
+        <div id="admin-memories-list" class="space-y-3">
+          <!-- Memory cards appended here -->
+        </div>
+      </div>
+
+      <!-- Sweet Notes Manager -->
+      <div class="bg-ivory rounded-3xl p-5 sm:p-6 shadow-md border border-champagne/40 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-champagne/30 pb-3">
+          <div>
+            <h3 class="font-serif text-2xl font-bold text-deepRed">4. Sweet Things About You</h3>
+            <p class="text-[11px] text-ink/60">Short notes that flip open on tap</p>
+          </div>
+          <button
+            id="add-sweet-btn"
+            type="button"
+            class="px-4 py-2 rounded-full bg-warmRed text-ivory text-xs font-bold shadow-md hover:bg-deepRed active:scale-95 transition whitespace-nowrap"
+          >
+            + Add Sweet Note
+          </button>
+        </div>
+        <div id="admin-sweet-list" class="space-y-2.5">
+          <!-- Sweet notes appended here -->
+        </div>
+      </div>
+
+      <!-- Generate & Copy Link -->
+      <div class="bg-ivory rounded-3xl p-5 sm:p-6 shadow-xl border-2 border-champagne/70 space-y-4">
+        <h3 class="font-serif text-2xl font-bold text-deepRed">5. Generate View-Only Link</h3>
+        <button
+          id="generate-link-btn"
+          type="button"
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-warmRed to-deepRed text-ivory font-bold text-sm shadow-lg shadow-warmRed/25 hover:brightness-105 active:scale-[0.99] transition"
+        >
+          Generate Client Link ✨
+        </button>
+
+        <div id="generated-link-box" class="hidden space-y-2.5 pt-1">
+          <label for="generated-link-output" class="block text-xs font-semibold text-ink/70">Share this View-Only link with your client:</label>
+          <textarea
+            id="generated-link-output"
+            rows="3"
+            readonly
+            class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-champagne/60 text-xs font-mono text-ink/90 break-all focus:outline-none"
+          ></textarea>
+          <button
+            id="copy-link-btn"
+            type="button"
+            class="w-full py-3 rounded-xl bg-champagneLight text-deepRed border border-champagne font-bold text-xs hover:bg-champagne/40 active:scale-[0.98] transition"
+          >
+            Copy Link
+          </button>
+          <p id="link-size-note" class="text-[11px] text-ink/60 text-center"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- CONFIG & DEFAULT STATE ----------
+      const CREATOR_PIN = '7744';
+      const DEFAULT_DATA = {
+        recipient: 'My Favorite Person',
+        password: 'love',
+        letter:
+          'Every ordinary day feels a little softer and brighter whenever you are in it.\n\nThank you for the laughs, the late-night talks, and the quiet comfort of just knowing you are there. This little corner of the internet is yours to keep forever.',
+        highlight: 'You are my favorite place to return to, every single day.',
+        songTitle: 'Perfect',
+        songArtist: 'Ed Sheeran',
+        songUrl: 'https://open.spotify.com/search/Perfect%20Ed%20Sheeran',
+        memories: [
+          {
+            caption: 'That golden sunset we never wanted to end',
+            tag: 'Best Moments',
+            imageUrl: 'https://placehold.co/600x600/FDF8F5/8E1B2B?text=Best+Moment'
+          },
+          {
+            caption: 'Laughing way too hard over absolutely nothing',
+            tag: 'Chaos Corner',
+            imageUrl: 'https://placehold.co/600x600/F3E8D6/8E1B2B?text=Chaos+Corner'
+          }
+        ],
+        sweetNotes: [
+          'The way your smile lights up the whole room',
+          'How kind you are without even trying',
+          'Your laugh that instantly fixes my mood'
+        ]
+      };
+
+      let appData = cloneData(DEFAULT_DATA);
+      let currentMemFilter = 'all';
+      let isVinylPlaying = false;
+
+      // ---------- HELPERS ----------
+      function cloneData(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg, duration = 2400) {
+        const container = document.getElementById('toast-container');
+        const textEl = document.getElementById('toast-message');
+        if (!container || !textEl) return;
+        textEl.textContent = msg;
+        container.classList.remove('opacity-0', 'translate-y-3');
+        container.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          container.classList.add('opacity-0', 'translate-y-3');
+          container.classList.remove('opacity-100', 'translate-y-0');
+        }, duration);
+      }
+
+      // Safe UTF-8 Base64 encoding/decoding
+      function encodeStateToHash(dataObj) {
+        const json = JSON.stringify(dataObj);
+        const bytes = new TextEncoder().encode(json);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+      }
+
+      function decodeStateFromHash(b64) {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const json = new TextDecoder().decode(bytes);
+        return JSON.parse(json);
+      }
+
+      function loadDataFromUrlHash() {
+        try {
+          const hash = window.location.hash || '';
+          if (!hash.startsWith('#data=')) return;
+          const raw = decodeURIComponent(hash.slice(6));
+          if (!raw) return;
+          const parsed = decodeStateFromHash(raw);
+          if (parsed && typeof parsed === 'object') {
+            appData = {
+              recipient: parsed.recipient || DEFAULT_DATA.recipient,
+              password: (parsed.password || DEFAULT_DATA.password).toString(),
+              letter: parsed.letter || DEFAULT_DATA.letter,
+              highlight: parsed.highlight || DEFAULT_DATA.highlight,
+              songTitle: parsed.songTitle || DEFAULT_DATA.songTitle,
+              songArtist: parsed.songArtist || DEFAULT_DATA.songArtist,
+              songUrl: parsed.songUrl || DEFAULT_DATA.songUrl,
+              memories: Array.isArray(parsed.memories) ? parsed.memories : DEFAULT_DATA.memories,
+              sweetNotes: Array.isArray(parsed.sweetNotes) ? parsed.sweetNotes : DEFAULT_DATA.sweetNotes
+            };
+          }
+        } catch (err) {
+          console.warn('Could not decode URL hash data, using defaults.', err);
+        }
+      }
+
+      // ---------- GLOBAL RED HEART BURST ----------
+      const HEART_COLORS = ['#B8293D', '#8E1B2B', '#D94157', '#C9344B', '#E06072'];
+      function spawnHeartBurst(x, y, count = 8) {
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('span');
+          el.className = 'floating-heart';
+          el.textContent = '❤';
+          const color = HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)];
+          const size = 14 + Math.random() * 14;
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 35 + Math.random() * 85;
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist - 65;
+          const rot = (Math.random() - 0.5) * 60;
+          const dur = 0.9 + Math.random() * 0.55;
+          const sc = 0.9 + Math.random() * 0.65;
+
+          el.style.left = x + 'px';
+          el.style.top = y + 'px';
+          el.style.color = color;
+          el.style.fontSize = size + 'px';
+          el.style.setProperty('--tx', tx.toFixed(1) + 'px');
+          el.style.setProperty('--ty', ty.toFixed(1) + 'px');
+          el.style.setProperty('--rot', rot.toFixed(1) + 'deg');
+          el.style.setProperty('--dur', dur.toFixed(2) + 's');
+          el.style.setProperty('--sc', sc.toFixed(2));
+
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), dur * 1000 + 80);
+        }
+      }
+
+      document.addEventListener('pointerdown', (e) => {
+        // Ignore bursts while typing inside inputs/textareas in admin mode
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        spawnHeartBurst(e.clientX, e.clientY, 7);
+      });
+
+      // ---------- RENDER VIEW-ONLY GIFT ----------
+      function renderGiftView() {
+        document.getElementById('view-recipient').textContent = appData.recipient || 'My Favorite Person';
+        document.getElementById('view-letter-text').textContent = appData.letter || '';
+        document.getElementById('view-highlight-text').textContent = appData.highlight || '';
+        document.getElementById('view-song-title').textContent = appData.songTitle || 'Our Song';
+        document.getElementById('view-song-artist').textContent = appData.songArtist || '';
+
+        const songLink = document.getElementById('view-song-link');
+        if (appData.songUrl && appData.songUrl.trim()) {
+          songLink.href = appData.songUrl.trim();
+          songLink.classList.remove('hidden');
+        } else {
+          songLink.classList.add('hidden');
+        }
+
+        renderMemoriesGrid();
+        renderSweetGrid();
+      }
+
+      function renderMemoriesGrid() {
+        const grid = document.getElementById('view-memories-grid');
+        grid.innerHTML = '';
+        const list = (appData.memories || []).filter((m) => {
+          if (currentMemFilter === 'all') return true;
+          return m.tag === currentMemFilter;
+        });
+
+        if (list.length === 0) {
+          grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-ink/50 italic">No memories in this category yet.</div>';
+          return;
+        }
+
+        list.forEach((mem) => {
+          const card = document.createElement('div');
+          card.className = 'polaroid-card bg-ivory p-3.5 pb-5 rounded-2xl shadow-lg shadow-deepRed/8 border border-champagne/40 transition-transform duration-300';
+          const fallbackImg = 'https://placehold.co/600x600/FDF8F5/8E1B2B?text=Memory';
+          const imgSrc = mem.imageUrl || fallbackImg;
+          card.innerHTML = `
+            <div class="relative w-full aspect-square rounded-xl overflow-hidden bg-cream mb-3 border border-champagne/30">
+              <img
+                src="${escapeHtml(imgSrc)}"
+                alt="${escapeHtml(mem.caption || 'Memory')}"
+                class="w-full h-full object-cover"
+                onerror="this.onerror=null;this.src='${fallbackImg}';"
+              />
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-ivory/90 backdrop-blur-sm text-deepRed text-[10px] font-bold uppercase tracking-wider border border-champagne/50 shadow-sm">
+                ${escapeHtml(mem.tag || 'Best Moments')}
+              </span>
+            </div>
+            <p class="font-serif italic text-lg text-ink text-center leading-snug px-1">${escapeHtml(mem.caption || '')}</p>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      function renderSweetGrid() {
+        const grid = document.getElementById('view-sweet-grid');
+        grid.innerHTML = '';
+        const notes = appData.sweetNotes || [];
+        if (notes.length === 0) {
+          grid.innerHTML = '<div class="col-span-full text-center py-6 text-sm text-ink/50 italic">Sweet notes coming soon.</div>';
+          return;
+        }
+        notes.forEach((note, idx) => {
+          const card = document.createElement('div');
+          card.className = 'flip-card';
+          card.innerHTML = `
+            <div class="flip-card-inner">
+              <div class="flip-card-front bg-gradient-to-br from-ivory to-cream border border-champagne/50 shadow-md">
+                <span class="text-2xl text-warmRed mb-1.5">❤</span>
+                <span class="font-serif text-lg font-bold text-deepRed">Note #${idx + 1}</span>
+                <span class="text-[10px] uppercase tracking-wider text-ink/50 mt-1">Tap to reveal</span>
+              </div>
+              <div class="flip-card-back bg-gradient-to-br from-deepRed to-warmRed text-ivory border border-champagne/50 shadow-md">
+                <p class="text-xs sm:text-sm font-medium leading-relaxed">${escapeHtml(note)}</p>
+              </div>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            card.classList.toggle('flipped');
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      // ---------- LOCK SCREEN LOGIC ----------
+      const lockScreen = document.getElementById('lock-screen');
+      const giftApp = document.getElementById('gift-app');
+      const unlockForm = document.getElementById('unlock-form');
+      const passInput = document.getElementById('gift-password-input');
+      const lockError = document.getElementById('lock-error');
+
+      unlockForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = (passInput.value || '').trim().toLowerCase();
+        const expected = (appData.password || 'love').trim().toLowerCase();
+        if (entered === expected) {
+          lockError.classList.add('hidden');
+          const rect = lockScreen.getBoundingClientRect();
+          spawnHeartBurst(rect.width / 2, rect.height / 2, 18);
+          lockScreen.classList.add('fade-out-lock');
+          giftApp.classList.remove('hidden');
+          setTimeout(() => {
+            lockScreen.classList.add('hidden');
+            lockScreen.classList.remove('fade-out-lock');
+          }, 650);
+        } else {
+          lockError.classList.remove('hidden');
+          passInput.classList.remove('shake');
+          void passInput.offsetWidth;
+          passInput.classList.add('shake');
+        }
+      });
+
+      document.getElementById('replay-btn').addEventListener('click', () => {
+        passInput.value = '';
+        lockError.classList.add('hidden');
+        giftApp.classList.add('hidden');
+        lockScreen.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // ---------- LETTER / HIGHLIGHT TOGGLE ----------
+      const btnLetter = document.getElementById('btn-mode-letter');
+      const btnHighlight = document.getElementById('btn-mode-highlight');
+      const letterView = document.getElementById('letter-view');
+      const highlightView = document.getElementById('highlight-view');
+
+      btnLetter.addEventListener('click', () => {
+        letterView.classList.remove('hidden');
+        highlightView.classList.add('hidden');
+        btnLetter.className = 'px-4 py-1.5 rounded-full text-xs font-semibold transition bg-warmRed text-ivory shadow-sm';
+        btnHighlight.className = 'px-4 py-1.5 rounded-full text-xs font-semibold transition text-deepRed hover:bg-champagneLight/50';
+      });
+
+      btnHighlight.addEventListener('click', () => {
+        highlightView.classList.remove('hidden');
+        letterView.classList.add('hidden');
+        btnHighlight.className = 'px-4 py-1.5 rounded-full text-xs font-semibold transition bg-warmRed text-ivory shadow-sm';
+        btnLetter.className = 'px-4 py-1.5 rounded-full text-xs font-semibold transition text-deepRed hover:bg-champagneLight/50';
+      });
+
+      // ---------- VINYL RECORD TOGGLE ----------
+      const vinylDisc = document.getElementById('vinyl-disc');
+      const vinylToggleBtn = document.getElementById('vinyl-toggle-btn');
+      const vinylPlayBtn = document.getElementById('vinyl-play-btn');
+
+      function toggleVinyl() {
+        isVinylPlaying = !isVinylPlaying;
+        if (isVinylPlaying) {
+          vinylDisc.classList.remove('vinyl-paused');
+          vinylPlayBtn.textContent = '⏸ Pause Vinyl';
+        } else {
+          vinylDisc.classList.add('vinyl-paused');
+          vinylPlayBtn.textContent = '▶ Spin Vinyl';
+        }
+      }
+      vinylToggleBtn.addEventListener('click', toggleVinyl);
+      vinylPlayBtn.addEventListener('click', toggleVinyl);
+
+      // ---------- MEMORY FILTER TABS ----------
+      document.querySelectorAll('.mem-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentMemFilter = btn.getAttribute('data-mem-filter') || 'all';
+          document.querySelectorAll('.mem-filter-btn').forEach((b) => {
+            b.className = 'mem-filter-btn px-3 py-1 rounded-full font-semibold text-deepRed hover:bg-champagneLight/40 transition';
+          });
+          btn.className = 'mem-filter-btn px-3 py-1 rounded-full font-semibold bg-warmRed text-ivory transition';
+          renderMemoriesGrid();
+        });
+      });
+
+      // ---------- SECRET ADMIN ACCESS (5 RAPID TAPS OR ?admin=1) ----------
+      const pinModal = document.getElementById('pin-modal');
+      const pinModalBox = document.getElementById('pin-modal-box');
+      const pinForm = document.getElementById('pin-form');
+      const pinInput = document.getElementById('pin-input');
+      const pinError = document.getElementById('pin-error');
+      const adminPanel = document.getElementById('admin-panel');
+      const secretTrigger = document.getElementById('secret-footer-trigger');
+
+      let tapTimes = [];
+      secretTrigger.addEventListener('click', () => {
+        const now = Date.now();
+        tapTimes.push(now);
+        tapTimes = tapTimes.filter((t) => now - t <= 2000);
+        if (tapTimes.length >= 5) {
+          tapTimes = [];
+          openPinGate();
+        }
+      });
+
+      function openPinGate() {
+        pinInput.value = '';
+        pinError.classList.add('hidden');
+        pinModal.classList.remove('hidden');
+        setTimeout(() => pinInput.focus(), 100);
+      }
+
+      document.getElementById('pin-cancel-btn').addEventListener('click', () => {
+        pinModal.classList.add('hidden');
+      });
+
+      pinForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (pinInput.value.trim() === CREATOR_PIN) {
+          pinModal.classList.add('hidden');
+          openAdminBuilder();
+        } else {
+          pinError.classList.remove('hidden');
+          pinModalBox.classList.remove('shake');
+          void pinModalBox.offsetWidth;
+          pinModalBox.classList.add('shake');
+        }
+      });
+
+      // ---------- ADMIN BUILDER PANEL ----------
+      const adminMemoriesList = document.getElementById('admin-memories-list');
+      const adminSweetList = document.getElementById('admin-sweet-list');
+
+      function openAdminBuilder() {
+        lockScreen.classList.add('hidden');
+        giftApp.classList.add('hidden');
+        adminPanel.classList.remove('hidden');
+
+        document.getElementById('admin-recipient').value = appData.recipient || '';
+        document.getElementById('admin-password').value = appData.password || 'love';
+        document.getElementById('admin-letter').value = appData.letter || '';
+        document.getElementById('admin-highlight').value = appData.highlight || '';
+        document.getElementById('admin-song-title').value = appData.songTitle || '';
+        document.getElementById('admin-song-artist').value = appData.songArtist || '';
+        document.getElementById('admin-song-url').value = appData.songUrl || '';
+
+        adminMemoriesList.innerHTML = '';
+        (appData.memories || []).forEach((m) => addMemoryCardToAdmin(m));
+
+        adminSweetList.innerHTML = '';
+        (appData.sweetNotes || []).forEach((n) => addSweetNoteToAdmin(n));
+
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      document.getElementById('admin-exit-btn').addEventListener('click', () => {
+        collectAdminDataIntoState();
+        renderGiftView();
+        adminPanel.classList.add('hidden');
+        giftApp.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Preview updated ❤️');
+      });
+
+      // Append a new Memory Card in Admin Builder
+      function addMemoryCardToAdmin(mem = {}) {
+        const card = document.createElement('div');
+        card.className = 'admin-mem-card p-4 rounded-2xl bg-cream border border-champagne/50 space-y-3';
+        const isDataUrl = mem.imageUrl && mem.imageUrl.startsWith('data:');
+        const existingUrlText = (!isDataUrl && mem.imageUrl) ? mem.imageUrl : '';
+        const previewSrc = mem.imageUrl || '';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <select class="mem-tag px-3 py-1.5 rounded-lg bg-ivory border border-champagne/60 text-xs font-bold text-deepRed focus:outline-none">
+              <option value="Best Moments" ${mem.tag === 'Chaos Corner' ? '' : 'selected'}>Best Moments</option>
+              <option value="Chaos Corner" ${mem.tag === 'Chaos Corner' ? 'selected' : ''}>Chaos Corner</option>
+            </select>
+            <button type="button" class="mem-delete-btn px-2.5 py-1 rounded-lg bg-warmRed/10 text-warmRed text-xs font-bold hover:bg-warmRed/20 transition">
+              Delete ✕
+            </button>
+          </div>
+
+          <input
+            type="text"
+            class="mem-caption w-full px-3 py-2 rounded-xl bg-ivory border border-champagne/50 text-xs focus:outline-none focus:ring-2 focus:ring-warmRed/30"
+            placeholder="Write a caption for this memory..."
+            value="${escapeHtml(mem.caption || '')}"
+          />
+
+          <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+            <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-warmRed text-ivory text-xs font-bold shadow-sm hover:bg-deepRed active:scale-95 transition whitespace-nowrap">
+              <span>📁</span>
+              <span>Upload Photo</span>
+              <input type="file" accept="image/*" class="mem-file-input hidden" />
+            </label>
+            <span class="text-[11px] text-ink/50 text-center">or</span>
+            <input
+              type="url"
+              class="mem-url-input flex-1 px-3 py-2 rounded-xl bg-ivory border border-champagne/50 text-xs focus:outline-none focus:ring-2 focus:ring-warmRed/30"
+              placeholder="Direct Image URL (https://...)"
+              value="${escapeHtml(existingUrlText)}"
+            />
+          </div>
+
+          <input type="hidden" class="mem-final-src" value="${escapeHtml(previewSrc)}" />
+
+          <div class="mem-preview-row ${previewSrc ? '' : 'hidden'} flex items-center gap-3 pt-1">
+            <img
+              src="${escapeHtml(previewSrc)}"
+              alt="Thumbnail preview"
+              class="mem-preview-img w-14 h-14 rounded-xl object-cover border border-champagne shadow-sm"
+            />
+            <span class="text-xs font-semibold text-deepRed">Photo ready ✓</span>
+            <button type="button" class="mem-clear-img text-[11px] text-warmRed underline ml-auto font-semibold">Remove photo</button>
+          </div>
+        `;
+
+        const fileInput = card.querySelector('.mem-file-input');
+        const urlInput = card.querySelector('.mem-url-input');
+        const finalSrcInput = card.querySelector('.mem-final-src');
+        const previewRow = card.querySelector('.mem-preview-row');
+        const previewImg = card.querySelector('.mem-preview-img');
+        const clearImgBtn = card.querySelector('.mem-clear-img');
+        const deleteBtn = card.querySelector('.mem-delete-btn');
+
+        // Mobile file upload + automatic HTML5 Canvas compression
+        fileInput.addEventListener('change', (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (loadEvent) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const maxDim = 480;
+              let w = img.width;
+              let h = img.height;
+              if (w > h && w > maxDim) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else if (h > maxDim) {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.65);
+
+              finalSrcInput.value = compressedDataUrl;
+              urlInput.value = '';
+              previewImg.src = compressedDataUrl;
+              previewRow.classList.remove('hidden');
+              showToast('Photo uploaded & compressed ✓');
+            };
+            img.onerror = () => showToast('Could not read image file');
+            img.src = loadEvent.target.result;
+          };
+          reader.onerror = () => showToast('Failed to load file');
+          reader.readAsDataURL(file);
+        });
+
+        // Direct image URL input
+        urlInput.addEventListener('input', () => {
+          const val = urlInput.value.trim();
+          finalSrcInput.value = val;
+          if (val) {
+            previewImg.src = val;
+            previewRow.classList.remove('hidden');
+          } else {
+            previewRow.classList.add('hidden');
+          }
+        });
+
+        // Remove photo only
+        clearImgBtn.addEventListener('click', () => {
+          fileInput.value = '';
+          urlInput.value = '';
+          finalSrcInput.value = '';
+          previewImg.src = '';
+          previewRow.classList.add('hidden');
+          showToast('Photo removed');
+        });
+
+        // Delete entire memory card
+        deleteBtn.addEventListener('click', () => {
+          card.remove();
+          showToast('Memory deleted');
+        });
+
+        adminMemoriesList.appendChild(card);
+      }
+
+      // Append a new Sweet Note input row
+      function addSweetNoteToAdmin(text = '') {
+        const row = document.createElement('div');
+        row.className = 'admin-sweet-row flex items-center gap-2';
+        row.innerHTML = `
+          <input
+            type="text"
+            class="sweet-note-input flex-1 px-3 py-2.5 rounded-xl bg-cream border border-champagne/50 text-xs focus:outline-none focus:ring-2 focus:ring-warmRed/30"
+            placeholder="Write a sweet thing about them..."
+            value="${escapeHtml(text)}"
+          />
+          <button type="button" class="sweet-delete-btn px-3 py-2.5 rounded-xl bg-warmRed/10 text-warmRed text-xs font-bold hover:bg-warmRed/20 transition">
+            ✕
+          </button>
+        `;
+        row.querySelector('.sweet-delete-btn').addEventListener('click', () => {
+          row.remove();
+          showToast('Note deleted');
+        });
+        adminSweetList.appendChild(row);
+      }
+
+      // Bind '+ Add Photo / Memory' button
+      document.getElementById('add-memory-btn').addEventListener('click', () => {
+        addMemoryCardToAdmin({ tag: 'Best Moments', caption: '', imageUrl: '' });
+        showToast('New memory card added ✨');
+      });
+
+      // Bind '+ Add Sweet Note' button
+      document.getElementById('add-sweet-btn').addEventListener('click', () => {
+        addSweetNoteToAdmin('');
+        showToast('New sweet note added ✨');
+      });
+
+      function collectAdminDataIntoState() {
+        const memories = [];
+        adminMemoriesList.querySelectorAll('.admin-mem-card').forEach((card) => {
+          const tag = card.querySelector('.mem-tag').value;
+          const caption = card.querySelector('.mem-caption').value.trim();
+          const finalSrc = (card.querySelector('.mem-final-src').value || card.querySelector('.mem-url-input').value || '').trim();
+          if (caption || finalSrc) {
+            memories.push({ tag, caption, imageUrl: finalSrc });
+          }
+        });
+
+        const sweetNotes = [];
+        adminSweetList.querySelectorAll('.sweet-note-input').forEach((inp) => {
+          const val = inp.value.trim();
+          if (val) sweetNotes.push(val);
+        });
+
+        appData = {
+          recipient: document.getElementById('admin-recipient').value.trim() || 'My Favorite Person',
+          password: document.getElementById('admin-password').value.trim() || 'love',
+          letter: document.getElementById('admin-letter').value.trim(),
+          highlight: document.getElementById('admin-highlight').value.trim(),
+          songTitle: document.getElementById('admin-song-title').value.trim() || 'Our Song',
+          songArtist: document.getElementById('admin-song-artist').value.trim(),
+          songUrl: document.getElementById('admin-song-url').value.trim(),
+          memories,
+          sweetNotes
+        };
+      }
+
+      // Generate View-Only Link
+      document.getElementById('generate-link-btn').addEventListener('click', () => {
+        try {
+          collectAdminDataIntoState();
+          const encoded = encodeStateToHash(appData);
+          const baseUrl = window.location.href.split('#')[0].split('?')[0];
+          const finalUrl = `${baseUrl}#data=${encodeURIComponent(encoded)}`;
+
+          const box = document.getElementById('generated-link-box');
+          const out = document.getElementById('generated-link-output');
+          const note = document.getElementById('link-size-note');
+
+          out.value = finalUrl;
+          box.classList.remove('hidden');
+
+          const kb = (finalUrl.length / 1024).toFixed(1);
+          note.textContent = `Link length: ${kb} KB (${appData.memories.length} memories, ${appData.sweetNotes.length} sweet notes)`;
+          showToast('View-Only link generated! ✨');
+        } catch (err) {
+          console.error(err);
+          showToast('Error generating link. Check your inputs.');
+        }
+      });
+
+      // Copy Link (with iPhone Safari fallback)
+      document.getElementById('copy-link-btn').addEventListener('click', () => {
+        const out = document.getElementById('generated-link-output');
+        if (!out.value) return;
+        out.focus();
+        out.select();
+        out.setSelectionRange(0, out.value.length);
+        try {
+          const ok = document.execCommand('copy');
+          if (ok) {
+            showToast('Link copied to clipboard! ✓');
+          } else {
+            showToast('Tap & hold the box above to copy');
+          }
+        } catch (err) {
+          showToast('Tap & hold the box above to copy');
+        }
+      });
+
+      // ---------- INITIALIZE APP ----------
+      loadDataFromUrlHash();
+      renderGiftView();
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === '1') {
+        openPinGate();
+      }
+    })();
+  </script>
+</body>
+</html>
